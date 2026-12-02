@@ -581,152 +581,34 @@ plt.savefig(
 )
 plt.show()
 
-#* ACF dos setores
+#* ACF dos retornos do Ibovespa e dos setores
 
-fig, axes = plt.subplots(4, 2, figsize=(12, 11))
+series_acf = [
+    ("Ibovespa", ibov_100),
+    ("Consumo", tabela_setores["consumer_log_ret"]),
+    ("Bens Básicos", tabela_setores["basic_products_log_ret"]),
+    ("Financeiro", tabela_setores["finance_log_ret"]),
+    ("Energia", tabela_setores["energy_log_ret"]),
+]
 
-# -------------------------
-# 1) Consumo
-# -------------------------
+fig, axes = plt.subplots(nrows=len(series_acf), ncols=2, figsize=(12, 12))
 
-plot_acf(
-    tabela_setores['consumer_log_ret'].dropna(),
-    lags= 40,
-    alpha=0.05,
-    zero=False,
-    ax=axes[0, 0]
-)
+for (nome, retornos), (eixo_retornos, eixo_quadrados) in zip(series_acf, axes):
+    retornos = retornos.dropna()
+    plot_acf(retornos, lags=40, alpha=0.05, zero=False, ax=eixo_retornos)
+    plot_acf(retornos ** 2, lags=40, alpha=0.05, zero=False, ax=eixo_quadrados)
 
-axes[0, 0].set_title("Consumo")
-axes[0, 0].set_xlabel("Defasagem diária")
-axes[0, 0].set_ylabel("Autocorrelação")
-axes[0, 0].set_ylim(-0.10, 0.10)
-axes[0, 0].grid(False)
+    eixo_retornos.set(title=nome, ylim=(-0.10, 0.10))
+    eixo_quadrados.set(title=f"{nome} ao quadrado", ylim=(-0.10, 0.50))
 
-plot_acf(
-    tabela_setores['consumer_log_ret'].dropna()**2,
-    lags= 40,
-    alpha=0.05,
-    zero=False,
-    ax=axes[0, 1]
-)
+    for eixo in (eixo_retornos, eixo_quadrados):
+        eixo.set(xlabel="Defasagem diária", ylabel="Autocorrelação")
+        eixo.grid(False)
 
-axes[0, 1].set_title("Consumo ao quadrado")
-axes[0, 1].set_xlabel("Defasagem diária")
-axes[0, 1].set_ylabel("Autocorrelação")
-axes[0, 1].set_ylim(-0.10, 0.50)
-axes[0, 1].grid(False)
-
-
-# -------------------------
-# 2) Bens Básicos
-# -------------------------
-
-plot_acf(
-    tabela_setores['basic_products_log_ret'].dropna(),
-    lags=40,
-    alpha=0.05,
-    zero=False,
-    ax=axes[1, 0]
-)
-
-axes[1, 0].set_title("Bens Básicos")
-axes[1, 0].set_xlabel("Defasagem diária")
-axes[1, 0].set_ylabel("Autocorrelação")
-axes[1, 0].set_ylim(-0.10, 0.10)
-axes[1, 0].grid(False)
-
-plot_acf(
-    tabela_setores['basic_products_log_ret'].dropna()**2,
-    lags= 40,
-    alpha=0.05,
-    zero=False,
-    ax=axes[1, 1]
-)
-
-axes[1, 1].set_title("Bens Básicos ao quadrado")
-axes[1, 1].set_xlabel("Defasagem diária")
-axes[1, 1].set_ylabel("Autocorrelação")
-axes[1, 1].set_ylim(-0.10, 0.50)
-axes[1, 1].grid(False)
-
-
-# -------------------------
-# 3) Financeiro
-# -------------------------
-
-plot_acf(
-    tabela_setores['finance_log_ret'].dropna(),
-    lags=40,
-    alpha=0.05,
-    zero=False,
-    ax=axes[2, 0]
-)
-
-axes[2, 0].set_title("Financeiro")
-axes[2, 0].set_xlabel("Defasagem diária")
-axes[2, 0].set_ylabel("Autocorrelação")
-axes[2, 0].set_ylim(-0.10, 0.10)
-axes[2, 0].grid(False)
-
-plot_acf(
-    tabela_setores['finance_log_ret'].dropna()**2,
-    lags=40,
-    alpha=0.05,
-    zero=False,
-    ax=axes[2, 1]
-)
-
-axes[2, 1].set_title("Financeiro ao quadrado")
-axes[2, 1].set_xlabel("Defasagem diária")
-axes[2, 1].set_ylabel("Autocorrelação")
-axes[2, 1].set_ylim(-0.10, 0.50)
-axes[2, 1].grid(False)
-
-
-# -------------------------
-# 4) Energia
-# -------------------------
-
-plot_acf(
-    tabela_setores['energy_log_ret'].dropna(),
-    lags=40,
-    alpha=0.05,
-    zero=False,
-    ax=axes[3, 0]
-)
-
-axes[3, 0].set_title("Energia")
-axes[3, 0].set_xlabel("Defasagem diária")
-axes[3, 0].set_ylabel("Autocorrelação")
-axes[3, 0].set_ylim(-0.10, 0.10)
-axes[3, 0].grid(False)
-
-plot_acf(
-    tabela_setores['energy_log_ret'].dropna()**2,
-    lags=40,
-    alpha=0.05,
-    zero=False,
-    ax=axes[3, 1]
-)
-
-axes[3, 1].set_title("Energia ao quadrado")
-axes[3, 1].set_xlabel("Defasagem diária")
-axes[3, 1].set_ylabel("Autocorrelação")
-axes[3, 1].set_ylim(-0.10, 0.50)
-axes[3, 1].grid(False)
-
-# -------------------------
-# Ajustes finais
-# -------------------------
-
-#fig.suptitle("ACF e PACF das transformações do GPR Global", fontsize=14)
-
-plt.tight_layout(rect=[0, 0, 1, 0.97])
-
-plt.savefig(
-    "graficos_tabelas/descritiva/acf/acf_setores.pdf",
-    bbox_inches="tight"
-)
+fig.tight_layout()
+saida_acf = Path("graficos_tabelas/descritiva/acf/acf_ibov_setores.pdf").resolve()
+saida_acf.parent.mkdir(parents=True, exist_ok=True)
+fig.savefig(saida_acf, bbox_inches="tight")
+print(f"Figura salva em {saida_acf}", flush=True)
 
 plt.show()

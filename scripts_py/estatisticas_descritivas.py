@@ -21,6 +21,9 @@ base_descritiva = pd.read_excel(
     io = "D:/OneDrive/UFABC/Dissertação/volatilidade-IBOV-GPR/impacto-geopolitico-ibovespa/dados//base_descritiva_mensal.xlsx"
 )
 
+base_descritiva = base_descritiva [
+    base_descritiva ["month"] >= "2000-02-01"
+].copy()
 
 #* Correlação LOG GPR e LOG-DIFF CAMBIO
 
